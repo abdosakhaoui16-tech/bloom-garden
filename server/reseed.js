@@ -1,10 +1,12 @@
-// Explicitly reset and reseed the local development database.
-import fs from 'node:fs';
-import path from 'node:path';
-const dataDir = path.resolve('data');
-for (const file of ['bloom.db', 'bloom.db-wal', 'bloom.db-shm']) {
-  const target = path.join(dataDir, file);
-  if (fs.existsSync(target)) fs.unlinkSync(target);
+
+import { initializeDatabase, pool } from './db.js';
+
+try {
+  await initializeDatabase();
+  console.log('Bloom Garden PostgreSQL database is ready.');
+} catch (error) {
+  console.error('Database initialization failed:', error.message);
+  process.exitCode = 1;
+} finally {
+  await pool.end();
 }
-await import('./db.js');
-console.log('Database reset and seeded successfully.');
